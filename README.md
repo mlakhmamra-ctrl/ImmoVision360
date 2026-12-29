@@ -13,12 +13,18 @@ Données : [Inside Airbnb](https://insideairbnb.com/), relevés de septembre 202
 | **H3 — Concentration de l'offre** | Oui, mais stable | 5 % des hôtes détiennent 30,9 % des annonces en 2025, 29,5 % en 2026 |
 
 L'Élysée est le 2ᵉ quartier le plus concentré de Paris sur 20 en 2025, et le plus cher en 2026
-(349 € la nuit en médiane). Le projet décrit l'offre Airbnb ; il ne mesure ni les loyers ni la
-population, donc **il ne prouve pas une gentrification**.
+(349 € la nuit en médiane).
+
+**Et la gentrification ?** Les données ne montrent pas d'évolution propre à l'Élysée : sa population
+baisse de 4,1 % entre 2017 et 2023 (médiane des arrondissements : 4,6 %) et ses loyers de référence
+augmentent de 9,5 % entre 2019 et 2025 (médiane : 9,9 %). En revanche, 23 % de ses logements sont des
+résidences secondaires, deux fois la médiane.
+
 Le détail est dans le [rapport final](rapport_final_Mairie.pdf).
 
 ![Standardisation selon la taille de l'hôte](data/processed/visualisations/09_standardisation_photos.png)
 ![Concentration par quartier](data/processed/visualisations/11_comparaison_quartiers.png)
+![Contexte des arrondissements](data/processed/visualisations/12_contexte_quartiers.png)
 
 ## Pipeline
 
@@ -31,11 +37,12 @@ Le détail est dans le [rapport final](rapport_final_Mairie.pdf).
 | | `05_transform.py` | `transformed_elysee.csv` (22 colonnes) |
 | | `06_load.py` | Table PostgreSQL `elysee_listings_silver` |
 | 3. Analyse | `07_eda_visualisation.py` | 8 graphiques |
-| | `EDA.ipynb` | Analyse univariée et croisements |
+| | `EDA.ipynb` | Analyse univariée, croisements, scores simulés et mesurés |
 | 4. Hypothèses | `08_analyse_photos.py` | H1 : `scores_photos.csv` |
 | | `09_analyse_accueil.py` | H2 : `scores_accueil.csv` |
 | | `10_comparaison_evolution.py` | H3 et prix : `comparaison_quartiers.csv` |
-| 5. Rapport | `11_rapport.py` | `rapport_final_Mairie.pdf` |
+| | `11_contexte_quartier.py` | Population, logements, loyers, ventes : `contexte_quartiers.csv` |
+| 5. Rapport | `12_rapport.py` | `rapport_final_Mairie.pdf` |
 
 ## Installation
 
@@ -57,7 +64,7 @@ psql -U postgres -c "CREATE DATABASE immovision_db"
 ## Exécution
 
 Les fichiers de `data/processed/` sont fournis : sans les données brutes, vous pouvez lancer
-les scripts 05 à 08 et 11. Les autres demandent les fichiers
+les scripts 05 à 08 et 12. Les autres demandent les fichiers
 [Inside Airbnb](https://insideairbnb.com/get-the-data/) de Paris :
 
 - `listings.csv` et `reviews.csv` (septembre 2025) dans `data/raw/tabular/` ;
@@ -83,9 +90,10 @@ jupyter notebook scripts/EDA.ipynb
 python scripts/08_analyse_photos.py
 python scripts/09_analyse_accueil.py
 python scripts/10_comparaison_evolution.py
+python scripts/11_contexte_quartier.py     # télécharge ses sources
 
 # Phase 5 — Rapport
-python scripts/11_rapport.py
+python scripts/12_rapport.py
 
 # Tests
 python -m pytest tests
@@ -98,15 +106,17 @@ La table `elysee_tabular` du notebook se charge avec les commandes de
 ## Méthode et limites
 
 - **H1** : les photos sont résumées par CLIP, puis classées par une régression logistique entraînée
-  sur 180 photos. Précision de 77 % sur 60 photos de test (52 % en répondant toujours la classe
-  majoritaire). Les 240 annotations ont été faites par une IA, sans connaître la taille de
-  l'hôte : elles sont dans `annotations_photos.csv` et **restent à vérifier par un humain**.
+  sur 180 photos. Précision de 78 % sur 180 photos de test (intervalle à 95 % : 71 à 83 % ; 50 % en
+  répondant toujours la classe majoritaire). Les 360 annotations ont été faites par une IA, sans connaître la taille de
+  l'hôte : elles sont dans `annotations_photos.csv` et **restent à vérifier par un humain**,
+  avec `python scripts/verifier_photos.py`.
 - **H2** : 46 % des annonces ne précisent pas le mode d'arrivée. Les commentaires ne couvrent que les
   annonces encore en ligne en 2026. Les années sont comparées à longueur de commentaire égale.
+- **Contexte** : comparaison de 20 arrondissements seulement ; les corrélations ne prouvent aucune cause.
 - **Prix** : absents en 2025, présents pour 1 857 annonces sur 2 604 en 2026.
 - **Intervalles de confiance** : calculés en rééchantillonnant les hôtes, pas les annonces.
-- **Scores simulés** : `Standardization_Score` et `Neighborhood_Impact` (scripts 05 à 07, notebook)
-  viennent de la première version du projet. Ils illustrent le pipeline et ne servent pas au rapport.
+- **Scores simulés** : `Standardization_Score` et `Neighborhood_Impact` (scripts 05 à 07, blocs A à C du
+  notebook) viennent de la première version du projet. Ils illustrent le pipeline et ne servent pas au rapport.
 
 ## Documentation
 
@@ -121,6 +131,7 @@ Captures d'une version antérieure : les scores et les valeurs manquantes ont ch
 ![Notes et avis](image-1.png)
 ![Scores simulés](image-2.png)
 
-## Licence des données
+## Sources et licences
 
-Inside Airbnb, Creative Commons CC BY 4.0. Usage académique, non commercial.
+Inside Airbnb (Creative Commons CC BY 4.0), INSEE (recensement 2023), Ville de Paris (loyers de
+référence) et DVF (ventes immobilières). Usage académique, non commercial.

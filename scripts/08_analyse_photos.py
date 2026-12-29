@@ -5,7 +5,7 @@ ImmoVision 360 — Script 08 : H1, standardisation visuelle mesurée sur les pho
 2. Une régression logistique apprend 3 classes sur 180 photos annotées à l'aveugle
    par une IA, sans connaître la taille de l'hôte :
    1 = industrialisé | 0 = personnel | -1 = pas un intérieur.
-3. Elle est évaluée sur 60 autres photos, jamais utilisées pour l'apprentissage.
+3. Elle est évaluée sur 180 autres photos, jamais utilisées pour l'apprentissage.
 
 Le résumé des photos est fourni ; --recalculer le refait depuis data/raw/images/
 (nécessite requirements-ia.txt).
@@ -25,6 +25,7 @@ from commun import (BASE_DIR, CSV_SILVER, GRAPHIQUES, GROUPES, PROCESSED,
 
 EMBEDDINGS  = os.path.join(PROCESSED, "embeddings_photos.npz")
 ANNOTATIONS = os.path.join(PROCESSED, "annotations_photos.csv")
+HUMAINES    = os.path.join(PROCESSED, "annotations_humaines.csv")
 SORTIE      = os.path.join(PROCESSED, "scores_photos.csv")
 MODELE      = "openai/clip-vit-base-patch32"
 
@@ -60,6 +61,24 @@ def calculer_embeddings():
     np.savez_compressed(EMBEDDINGS, ids=np.array(ids), emb=np.concatenate(vecteurs).astype("float16"))
 
 
+def intervalle(taux, n):
+    """Intervalle de Wilson à 95 % pour une proportion."""
+    z = 1.96
+    centre = (taux + z**2 / (2 * n)) / (1 + z**2 / n)
+    marge = z * np.sqrt(taux * (1 - taux) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
+    return [centre - marge, centre + marge]
+
+
+def comparer_humain(notes, scores):
+    """Accord de l'IA et du modèle avec la vérification humaine, si elle existe."""
+    if not os.path.exists(HUMAINES):
+        return None
+    humain = pd.read_csv(HUMAINES).set_index("id")["annotation"]
+    return {"photos": len(humain),
+            "accord_annotations": (notes.loc[humain.index, "annotation"] == humain).mean(),
+            "precision_modele": (scores.set_index("id").loc[humain.index, "standardisation_photo"] == humain).mean()}
+
+
 def main(recalculer=False):
     if recalculer:
         calculer_embeddings()
@@ -90,7 +109,9 @@ def main(recalculer=False):
 
     enregistrer("photos", {
         "photos": len(df), "interieurs": len(interieurs), "precision_test": precision,
-        "precision_test_interieurs": precision_interieurs, "photos_test": len(test), "photos_apprentissage": len(appr),
+        "precision_test_interieurs": precision_interieurs, "photos_test": len(test),
+        "precision_test_intervalle": intervalle(precision, len(test)),
+        "verification_humaine": comparer_humain(notes, scores), "photos_apprentissage": len(appr),
         "classe_majoritaire_test": test["annotation"].value_counts(normalize=True).max(),
         "part_industrialise": interieurs["standardisation_photo"].mean(),
         "par_groupe": parts.to_dict(), "par_groupe_annotations": parts_annotees.to_dict(),

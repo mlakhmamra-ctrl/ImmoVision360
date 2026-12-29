@@ -1,6 +1,6 @@
 """
-ImmoVision 360 — Script 11 : génère rapport_final_Mairie.pdf.
-Tous les chiffres viennent de transformed_elysee.csv et de resultats.json (scripts 08 à 10).
+ImmoVision 360 — Script 12 : génère rapport_final_Mairie.pdf.
+Tous les chiffres viennent de transformed_elysee.csv et de resultats.json (scripts 08 à 11).
 """
 import json
 import os
@@ -68,6 +68,10 @@ def points(e):
             f"(intervalle à 95 % : {e['bas'] * 100:.0f} à {e['haut'] * 100:.0f})")
 
 
+def decimal(x):
+    return f"{x:.2f}".replace(".", ",")
+
+
 def euros(x):
     return f"{nb(round(x))} €"
 
@@ -80,7 +84,12 @@ def main():
     k = indicateurs(pd.read_csv(CSV_SILVER))
     with open(RESULTATS, encoding="utf-8") as f:
         r = json.load(f)
-    ph, ac, co = r["photos"], r["accueil"], r["comparaison"]
+    ph, ac, co, cx = r["photos"], r["accueil"], r["comparaison"], r["contexte"]
+    ely, med, lien = cx["elysee"], cx["mediane"], cx["correlation_avec_airbnb"]
+    humain = ph["verification_humaine"]
+    verification = ("une vérification humaine reste à faire." if humain is None else
+                    f"une personne en a vérifié {humain['photos']} et donne la même réponse dans "
+                    f"{pct(humain['accord_annotations'])} des cas.")
     un, moyen, gros = "1 bien", "2 à 9 biens", "10 biens ou plus"
     mentions = ac["mention_accueil_par_an"]
     P = lambda t, s=TEXTE: Paragraph(t, s)
@@ -95,8 +104,9 @@ def main():
           f"fréquente : {pct(ac['par_groupe'][gros])} contre {pct(ac['par_groupe'][un])}."),
         P(f"<b>L'offre est concentrée, mais ne l'est pas davantage qu'il y a un an.</b> Les 5 % plus gros hôtes "
           f"détiennent {pct(co['top5_2025'])} des annonces en 2025 et {pct(co['top5_2026'])} en 2026."),
-        P("<b>L'effet sur les loyers et sur les habitants n'est pas mesuré.</b> Ces résultats décrivent "
-          "l'offre Airbnb ; ils ne prouvent pas une gentrification."),
+        P(f"<b>Le quartier n'évolue pas plus vite que le reste de Paris.</b> Sa population a baissé de "
+          f"{pct(-ely['evolution_population'])} entre 2017 et 2023, contre {pct(-med['evolution_population'])} pour "
+          "l'arrondissement médian. Ces données ne montrent donc pas de gentrification propre à l'Élysée."),
         tableau([["Hypothèse", "Réponse"],
                  ["H1 — Des logements standardisés ?", "Oui, surtout chez les gros hôtes"],
                  ["H2 — Un lien social qui recule ?", "Indices convergents, preuve partielle"],
@@ -112,8 +122,9 @@ def main():
               "en ne comparant que des logements entiers."),
             figure("09_standardisation_photos.png", 12.5, 5 / 9),
             P(f"<b>Fiabilité :</b> le modèle donne la bonne classe pour {pct(ph['precision_test'])} des "
-              f"{ph['photos_test']} photos de test. Les photos de référence ont été annotées par une IA, sans "
-              "connaître la taille de l'hôte ; une vérification humaine reste à faire."),
+              f"{ph['photos_test']} photos de test (intervalle à 95 % : "
+              f"{ph['precision_test_intervalle'][0] * 100:.0f} à {ph['precision_test_intervalle'][1] * 100:.0f} %). Les photos de référence ont été annotées par une IA, sans "
+              f"connaître la taille de l'hôte ; {verification}"),
         ]),
         KeepTogether([
             P("2. H2 — L'accueil est plus souvent automatisé chez les gros hôtes", H1),
@@ -155,12 +166,34 @@ def main():
               "2025 ont disparu du relevé de 2026."),
         ]),
         KeepTogether([
-            P("5. Limites et suites", H1),
+            P("5. Contexte : population, logements et prix", H1),
+            tableau([["Indicateur", "Élysée", "Médiane des 20"],
+                     ["Logements entiers sur Airbnb pour 100 logements",
+                      f"{ely['airbnb_pour_100_logements']:.1f}".replace(".", ","),
+                      f"{med['airbnb_pour_100_logements']:.1f}".replace(".", ",")]] +
+                    [[nom, pct(ely[c]), pct(med[c])] for nom, c in [
+                        ("Population, 2017-2023", "evolution_population"),
+                        ("Résidences secondaires, 2023", "part_residences_secondaires_2023"),
+                        ("Logements vacants, 2023", "part_vacants_2023"),
+                        ("Loyers de référence, 2019-2025", "evolution_loyer"),
+                        ("Prix de vente au m², 2021-2025", "evolution_vente")]],
+                    (9 * cm, 3.5 * cm, 3.5 * cm)),
+            figure("12_contexte_quartiers.png", 15.5, 5.5 / 13),
+            P(f"Dans les arrondissements où Airbnb est le plus présent, les résidences secondaires sont plus "
+              f"nombreuses (corrélation de {decimal(lien['part_residences_secondaires_2023'])}) et la population baisse "
+              f"un peu plus ({decimal(lien['evolution_population'])}). Le lien avec la hausse des loyers est faible "
+              f"({decimal(lien['evolution_loyer'])}). Avec 20 arrondissements, ces liens restent fragiles et ne disent "
+              "pas ce qui cause quoi."),
+            P("Sources : INSEE (recensement), Ville de Paris (loyers de référence de l'encadrement), DVF (ventes)."),
+        ]),
+        KeepTogether([
+            P("6. Limites et suites", H1),
             P("• Ces écarts sont des corrélations : ils ne montrent pas que la gestion multi-biens cause la standardisation."),
             P("• Un hôte peut être une conciergerie : gérer une annonce ne signifie pas posséder le bien."),
             P("• Seules les annonces Airbnb sont étudiées, à deux dates."),
-            P("• Pour mesurer la gentrification, il faut croiser ces données avec les loyers, les ventes "
-              "immobilières et la population du quartier."),
+            P("• Les loyers de référence encadrent le marché : ils ne mesurent pas tous les loyers réellement payés."),
+            P("• Pour conclure sur la gentrification, il faudrait suivre les revenus et les métiers des habitants, "
+              "à l'échelle des rues et sur une plus longue période."),
         ]),
     ]
     SimpleDocTemplate(PDF, pagesize=A4, title="ImmoVision 360 — Rapport d'analyse",

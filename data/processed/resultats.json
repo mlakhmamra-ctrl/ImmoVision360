@@ -68,8 +68,57 @@
     "top5_2026": 0.29493087557603687,
     "top5_mediane_quartiers_2025": 0.23105358531170647
   },
+  "contexte": {
+    "correlation_avec_airbnb": {
+      "evolution_loyer": 0.16842105263157894,
+      "evolution_population": -0.47969924812030074,
+      "evolution_residences_secondaires": 0.07669172932330827,
+      "evolution_vente": 0.562406015037594,
+      "part_residences_secondaires_2023": 0.6766917293233082,
+      "part_vacants_2023": 0.5804511278195489
+    },
+    "elysee": {
+      "airbnb_pour_100_logements": 8.197407260553712,
+      "evolution_loyer": 0.09531989186753775,
+      "evolution_population": -0.040507498369919626,
+      "evolution_residences_secondaires": 0.006125303748593103,
+      "evolution_vente": -0.06030423562316345,
+      "loyer_2019": 27.74375,
+      "loyer_2025": 30.38828125,
+      "part_residences_secondaires_2023": 0.23095374340326508,
+      "part_vacants_2023": 0.1357893431639297,
+      "population_2017": 36808.0,
+      "population_2023": 35317.0,
+      "vente_m2_2021": 12857.14,
+      "vente_m2_2025": 12081.8
+    },
+    "mediane": {
+      "airbnb_pour_100_logements": 6.206074966305792,
+      "evolution_loyer": 0.09866337756109167,
+      "evolution_population": -0.04639291282535035,
+      "evolution_residences_secondaires": 0.009539577567171886,
+      "evolution_vente": -0.09371617531438875,
+      "loyer_2019": 25.422656250000003,
+      "loyer_2025": 28.14765625,
+      "part_residences_secondaires_2023": 0.10995055494186366,
+      "part_vacants_2023": 0.09647937556685968,
+      "population_2017": 113168.0,
+      "population_2023": 110164.0,
+      "vente_m2_2021": 11494.597195683938,
+      "vente_m2_2025": 10492.5522875817
+    },
+    "rang": {
+      "airbnb_pour_100_logements": 5.0,
+      "evolution_loyer": 16.0,
+      "evolution_population": 8.0,
+      "evolution_residences_secondaires": 13.0,
+      "evolution_vente": 5.0,
+      "part_residences_secondaires_2023": 2.0,
+      "part_vacants_2023": 3.0
+    }
+  },
   "photos": {
-    "classe_majoritaire_test": 0.5166666666666667,
+    "classe_majoritaire_test": 0.5,
     "ecart": {
       "bas": 0.2933488496635399,
       "ecart": 0.376863430959924,
@@ -87,15 +136,20 @@
       "2 à 9 biens": 0.6624087591240876
     },
     "par_groupe_annotations": {
-      "1 bien": 0.3333333333333333,
-      "10 biens ou plus": 0.8024691358024691,
-      "2 à 9 biens": 0.5740740740740741
+      "1 bien": 0.34459459459459457,
+      "10 biens ou plus": 0.7835051546391752,
+      "2 à 9 biens": 0.6875
     },
     "part_industrialise": 0.5599478714161599,
     "photos": 2496,
     "photos_apprentissage": 180,
-    "photos_test": 60,
-    "precision_test": 0.7666666666666667,
-    "precision_test_interieurs": 0.76
+    "photos_test": 180,
+    "precision_test": 0.7777777777777778,
+    "precision_test_interieurs": 0.779874213836478,
+    "precision_test_intervalle": [
+      0.7115961997536944,
+      0.832350328126829
+    ],
+    "verification_humaine": null
   }
 }

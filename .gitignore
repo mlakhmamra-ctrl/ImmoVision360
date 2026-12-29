@@ -2,6 +2,8 @@
 data/raw/images/
 data/raw/tabular/
 data/raw/texts/
+data/raw/open_data/
+data/raw/verification_photos.html
 
 # Secrets
 .env

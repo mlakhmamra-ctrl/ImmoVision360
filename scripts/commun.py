@@ -1,4 +1,4 @@
-"""Chemins et fonctions partagés par les scripts d'analyse 08 à 11."""
+"""Chemins et fonctions partagés par les scripts d'analyse 08 à 12."""
 import json
 import os
 
@@ -47,7 +47,7 @@ def ecart_bootstrap(df, colonne, tirages=2000, graine=42):
 
 
 def enregistrer(section, valeurs):
-    """Met à jour une section de resultats.json, lu par 11_rapport.py."""
+    """Met à jour une section de resultats.json, lu par 12_rapport.py."""
     resultats = {}
     if os.path.exists(RESULTATS):
         with open(RESULTATS, encoding="utf-8") as f:

@@ -73,4 +73,10 @@ def test_part_top5():
 def test_photos_de_test_absentes_de_l_apprentissage():
     notes = pd.read_csv(RACINE / "data/processed/annotations_photos.csv")
     assert notes["id"].is_unique
-    assert notes["lot"].value_counts().to_dict() == {"entrainement": 180, "test": 60}
+    assert notes["lot"].value_counts().to_dict() == {"entrainement": 180, "test": 180}
+
+
+def test_contexte_couvre_les_20_arrondissements():
+    t = pd.read_csv(RACINE / "data/processed/contexte_quartiers.csv")
+    assert len(t) == 20 and t.notna().all().all()
+    assert t["part_residences_secondaires_2023"].between(0, 1).all()
