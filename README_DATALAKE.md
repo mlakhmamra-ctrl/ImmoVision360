@@ -49,13 +49,13 @@ Relancer un script ne crée pas de doublons.
 
 | Élément | Présents | Attendus | Taux |
 |---------|----------|----------|------|
-| Images | 2 497 | 2 625 annonces | 95,1 % |
+| Images | 2 497, dont 1 illisible | 2 625 annonces | 95,1 % |
 | Textes | 309 | 1 965 annonces ayant des avis | 15,7 % |
 
 `reviews.csv` a été ouvert puis enregistré avec Excel, qui coupe à 1 048 576 lignes et modifie
 les guillemets. Le script 02 répare les guillemets, mais les lignes coupées sont perdues.
-Pour les récupérer : télécharger `reviews.csv.gz` (relevé de septembre 2025) sur Inside Airbnb,
-le décompresser **sans l'ouvrir dans Excel**, puis lancer `02_ingestion_textes.py --overwrite`.
+Le relevé de 2025 n'est plus téléchargeable librement. L'analyse H2 utilise donc les commentaires
+complets du relevé de septembre 2026 (`data/raw/tabular/2026-09-16/reviews.csv.gz`).
 
 ---
 

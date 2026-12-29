@@ -3,6 +3,7 @@
 import os
 import logging
 import pandas as pd
+from PIL import Image
 
 # ══════════════════════════════════════════════════════════════
 # 1. CONFIGURATION
@@ -84,6 +85,18 @@ def verifier_jointure(ids_attendus, dossier, extension):
     return orphelins
 
 
+def images_illisibles(dossier, fichiers):
+    """Fichiers .jpg présents mais corrompus."""
+    illisibles = []
+    for fichier in fichiers:
+        try:
+            with Image.open(os.path.join(dossier, fichier)):
+                pass
+        except OSError:
+            illisibles.append(fichier)
+    return illisibles
+
+
 # ══════════════════════════════════════════════════════════════
 # 4. PROGRAMME PRINCIPAL
 # ══════════════════════════════════════════════════════════════
@@ -99,7 +112,7 @@ def main():
     total_attendu = len(ids_attendus)
 
     # ── 2. Comptage physique des images ───────────────────────
-    nb_images, _ = compter_fichiers(IMAGES_DIR, ".jpg")
+    nb_images, fichiers_images = compter_fichiers(IMAGES_DIR, ".jpg")
 
     # ── 3. Comptage physique des textes ───────────────────────
     nb_textes, _ = compter_fichiers(TEXTS_DIR, ".txt")
@@ -135,6 +148,9 @@ def main():
     log.info(f"  Images manquantes (orphelines) : {len(orphelins_images)}")
     log.info(f"  Taux de complétion images      : {taux_images} %")
 
+    illisibles = images_illisibles(IMAGES_DIR, fichiers_images)
+    log.info(f"  Images illisibles              : {len(illisibles)} {illisibles[:5]}")
+
     if orphelins_images:
         log.info(f"\n  5 premiers IDs sans image :")
         for oid in orphelins_images[:5]:
@@ -158,7 +174,7 @@ def main():
         log.info("  ✅ Data Lake validé ! Prochaine étape : Phase 2 ETL")
     else:
         log.info("  ⚠️  Taux de complétion insuffisant.")
-        log.info("  Relance 01 et 02 ; si les textes manquent, retélécharge reviews.csv (voir README_DATALAKE.md).")
+        log.info("  Relance 01 et 02 ; textes manquants : voir README_DATALAKE.md.")
     log.info("=" * 60)
 
 

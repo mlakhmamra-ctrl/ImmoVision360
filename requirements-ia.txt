@@ -1,0 +1,3 @@
+# Seulement pour 08_analyse_photos.py --recalculer
+torch
+transformers

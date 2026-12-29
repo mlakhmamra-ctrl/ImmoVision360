@@ -55,3 +55,22 @@ def test_libelles_eda_couvrent_tous_les_scores():
     eda = charger("07_eda_visualisation.py")
     df = eda.charger_donnees()
     assert df[["Standardisation", "Impact_Social"]].notna().all().all()
+
+
+def test_classement_accueil():
+    m = charger("09_analyse_accueil.py")
+    assert m.classer('["Wifi", "Lockbox"]') == 1
+    assert m.classer('["Host greets you"]') == 0
+    assert m.classer('["Wifi"]') == -1
+
+
+def test_part_top5():
+    m = charger("10_comparaison_evolution.py")
+    hotes = pd.Series([0] * 21 + list(range(1, 20)))  # 20 hôtes : le plus gros a 21 annonces sur 40
+    assert m.part_top5(hotes) == 21 / 40
+
+
+def test_photos_de_test_absentes_de_l_apprentissage():
+    notes = pd.read_csv(RACINE / "data/processed/annotations_photos.csv")
+    assert notes["id"].is_unique
+    assert notes["lot"].value_counts().to_dict() == {"entrainement": 180, "test": 60}

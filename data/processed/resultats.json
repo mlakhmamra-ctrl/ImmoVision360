@@ -1,0 +1,101 @@
+{
+  "accueil": {
+    "avis_analyses": 75757,
+    "ecart": {
+      "bas": 0.11693019954773946,
+      "ecart": 0.2700007568876779,
+      "haut": 0.39844169831451964
+    },
+    "ecart_logements_entiers": {
+      "bas": 0.13043809536309917,
+      "ecart": 0.28240362595897994,
+      "haut": 0.4158060944443982
+    },
+    "mention_accueil_par_an": {
+      "2017": 0.02074239859634363,
+      "2018": 0.017849575430486146,
+      "2019": 0.01958147206707641,
+      "2020": 0.01791842606096502,
+      "2021": 0.016344224659635597,
+      "2022": 0.017212641161660765,
+      "2023": 0.015759375580454708,
+      "2024": 0.014935982282056086,
+      "2025": 0.011949145341940078,
+      "2026": 0.011472906771069612
+    },
+    "par_groupe": {
+      "1 bien": 0.1952770208900999,
+      "10 biens ou plus": 0.4652777777777778,
+      "2 à 9 biens": 0.3924242424242424
+    },
+    "part_autonome_2025": 0.33371428571428574,
+    "part_autonome_2026": 0.35368663594470046,
+    "part_humain_2025": 0.21104761904761904,
+    "part_non_precise_2025": 0.4552380952380952
+  },
+  "comparaison": {
+    "annonces_2025": 2625,
+    "annonces_2026": 2604,
+    "encore_presente_par_groupe": {
+      "1 bien": 0.7502270663033606,
+      "10 biens ou plus": 0.6388888888888888,
+      "2 à 9 biens": 0.7045454545454546
+    },
+    "hotes_2025": 1619,
+    "hotes_2026": 1562,
+    "nouvelles_2026": 761.0,
+    "part_encore_presente": 0.7020952380952381,
+    "part_gros_hotes_2025": 0.3291428571428571,
+    "part_gros_hotes_2026": 0.3337173579109063,
+    "prix_comparable_effectifs": {
+      "1 bien": 380,
+      "10 biens ou plus": 381,
+      "2 à 9 biens": 303
+    },
+    "prix_comparable_par_groupe": {
+      "1 bien": 249.215,
+      "10 biens ou plus": 256.0,
+      "2 à 9 biens": 279.0
+    },
+    "prix_disponibles": 1857.0,
+    "prix_median": 349.0,
+    "prix_median_paris": 218.0,
+    "quartiers": 20,
+    "rang_prix": 1.0,
+    "rang_top5_2025": 2.0,
+    "rang_top5_2026": 3.0,
+    "top5_2025": 0.308952380952381,
+    "top5_2026": 0.29493087557603687,
+    "top5_mediane_quartiers_2025": 0.23105358531170647
+  },
+  "photos": {
+    "classe_majoritaire_test": 0.5166666666666667,
+    "ecart": {
+      "bas": 0.2933488496635399,
+      "ecart": 0.376863430959924,
+      "haut": 0.44778385002721294
+    },
+    "ecart_logements_entiers": {
+      "bas": 0.2654918063276326,
+      "ecart": 0.3573359433258762,
+      "haut": 0.43338903122437067
+    },
+    "interieurs": 2302,
+    "par_groupe": {
+      "1 bien": 0.358841778697001,
+      "10 biens ou plus": 0.735705209656925,
+      "2 à 9 biens": 0.6624087591240876
+    },
+    "par_groupe_annotations": {
+      "1 bien": 0.3333333333333333,
+      "10 biens ou plus": 0.8024691358024691,
+      "2 à 9 biens": 0.5740740740740741
+    },
+    "part_industrialise": 0.5599478714161599,
+    "photos": 2496,
+    "photos_apprentissage": 180,
+    "photos_test": 60,
+    "precision_test": 0.7666666666666667,
+    "precision_test_interieurs": 0.76
+  }
+}

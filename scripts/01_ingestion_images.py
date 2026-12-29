@@ -101,8 +101,12 @@ def charger_catalogue(csv_path, quartier):
 
 
 def image_deja_presente(image_id, output_dir):
-    """Idempotence : vérifie si l'image existe déjà sur le disque."""
-    return os.path.exists(os.path.join(output_dir, f"{image_id}.jpg"))
+    """Idempotence : vérifie que l'image existe et s'ouvre (sinon, à retélécharger)."""
+    try:
+        with Image.open(os.path.join(output_dir, f"{image_id}.jpg")):
+            return True
+    except OSError:
+        return False
 
 
 def telecharger_et_sauvegarder(image_id, url, output_dir):

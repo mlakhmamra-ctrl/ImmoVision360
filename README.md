@@ -2,20 +2,23 @@
 
 Projet académique de data science : un pipeline complet, des données brutes au rapport,
 pour étudier l'effet des locations Airbnb sur le quartier de l'Élysée.
-Données : [Inside Airbnb](https://insideairbnb.com/), relevé de septembre 2025.
+Données : [Inside Airbnb](https://insideairbnb.com/), relevés de septembre 2025 et 2026.
 
 ## Résultats
 
-| Hypothèse | Statut | Résultat |
+| Hypothèse | Réponse | Mesure principale |
 |---|---|---|
-| **H1 — Standardisation visuelle** | Non testée | Scores simulés, aucune conclusion possible |
-| **H2 — Déshumanisation du lien social** | Non testée | Scores simulés, aucune conclusion possible |
-| **H3 — Concentration de l'offre** | Testée | 5 % des hôtes (80 sur 1 619) détiennent 30,9 % des 2 625 annonces |
+| **H1 — Standardisation visuelle** | Oui, surtout chez les gros hôtes | Intérieurs standardisés : 74 % chez les hôtes de 10 biens ou plus, 36 % chez ceux d'un seul bien |
+| **H2 — Recul du lien social** | Indices convergents | Arrivée autonome : 47 % contre 20 % |
+| **H3 — Concentration de l'offre** | Oui, mais stable | 5 % des hôtes détiennent 30,9 % des annonces en 2025, 29,5 % en 2026 |
 
-Le plus gros hôte a 80 annonces dans le quartier et 816 dans tout Paris.
+L'Élysée est le 2ᵉ quartier le plus concentré de Paris sur 20 en 2025, et le plus cher en 2026
+(349 € la nuit en médiane). Le projet décrit l'offre Airbnb ; il ne mesure ni les loyers ni la
+population, donc **il ne prouve pas une gentrification**.
 Le détail est dans le [rapport final](rapport_final_Mairie.pdf).
 
-![Top 20 des hôtes](data/processed/visualisations/06_top20_hotes.png)
+![Standardisation selon la taille de l'hôte](data/processed/visualisations/09_standardisation_photos.png)
+![Concentration par quartier](data/processed/visualisations/11_comparaison_quartiers.png)
 
 ## Pipeline
 
@@ -29,7 +32,10 @@ Le détail est dans le [rapport final](rapport_final_Mairie.pdf).
 | | `06_load.py` | Table PostgreSQL `elysee_listings_silver` |
 | 3. Analyse | `07_eda_visualisation.py` | 8 graphiques |
 | | `EDA.ipynb` | Analyse univariée et croisements |
-| 4. Rapport | `08_rapport.py` | `rapport_final_Mairie.pdf` |
+| 4. Hypothèses | `08_analyse_photos.py` | H1 : `scores_photos.csv` |
+| | `09_analyse_accueil.py` | H2 : `scores_accueil.csv` |
+| | `10_comparaison_evolution.py` | H3 et prix : `comparaison_quartiers.csv` |
+| 5. Rapport | `11_rapport.py` | `rapport_final_Mairie.pdf` |
 
 ## Installation
 
@@ -50,8 +56,13 @@ psql -U postgres -c "CREATE DATABASE immovision_db"
 
 ## Exécution
 
-Les CSV de `data/processed/` sont fournis : sans les données brutes, commencez à l'étape 05.
-Pour la phase 1 et l'étape 04, placez `listings.csv` et `reviews.csv` dans `data/raw/tabular/`.
+Les fichiers de `data/processed/` sont fournis : sans les données brutes, vous pouvez lancer
+les scripts 05 à 08 et 11. Les autres demandent les fichiers
+[Inside Airbnb](https://insideairbnb.com/get-the-data/) de Paris :
+
+- `listings.csv` et `reviews.csv` (septembre 2025) dans `data/raw/tabular/` ;
+- `listings.csv.gz` et `reviews.csv.gz` (16 septembre 2026) dans `data/raw/tabular/2026-09-16/`,
+  sans les ouvrir dans Excel.
 
 ```bash
 # Phase 1 — Data Lake
@@ -68,8 +79,13 @@ python scripts/06_load.py
 python scripts/07_eda_visualisation.py
 jupyter notebook scripts/EDA.ipynb
 
-# Phase 4 — Rapport
-python scripts/08_rapport.py
+# Phase 4 — Hypothèses (l'une après l'autre : elles écrivent dans resultats.json)
+python scripts/08_analyse_photos.py
+python scripts/09_analyse_accueil.py
+python scripts/10_comparaison_evolution.py
+
+# Phase 5 — Rapport
+python scripts/11_rapport.py
 
 # Tests
 python -m pytest tests
@@ -79,14 +95,18 @@ Les scripts 02, 04 et 05 ne refont pas un fichier existant ; ajoutez `--overwrit
 La table `elysee_tabular` du notebook se charge avec les commandes de
 `data/DataWarehouse/sql/postgres/CMD.txt`. Sans PostgreSQL, le notebook lit le CSV.
 
-## Limites
+## Méthode et limites
 
-- **Scores IA simulés** : aucune photo ni aucun commentaire n'a été analysé.
-- **Commentaires incomplets** : `reviews.csv` a été tronqué par Excel. Il couvre 309 des
-  1 965 annonces du quartier qui ont des avis (15,7 %).
-- **Prix absents** du fichier source.
-- **Images** : 2 497 sur 2 625 (95,1 %), les autres n'ayant pas pu être téléchargées.
-- Une seule date et une seule plateforme : aucun effet causal ne peut être établi.
+- **H1** : les photos sont résumées par CLIP, puis classées par une régression logistique entraînée
+  sur 180 photos. Précision de 77 % sur 60 photos de test (52 % en répondant toujours la classe
+  majoritaire). Les 240 annotations ont été faites par une IA, sans connaître la taille de
+  l'hôte : elles sont dans `annotations_photos.csv` et **restent à vérifier par un humain**.
+- **H2** : 46 % des annonces ne précisent pas le mode d'arrivée. Les commentaires ne couvrent que les
+  annonces encore en ligne en 2026. Les années sont comparées à longueur de commentaire égale.
+- **Prix** : absents en 2025, présents pour 1 857 annonces sur 2 604 en 2026.
+- **Intervalles de confiance** : calculés en rééchantillonnant les hôtes, pas les annonces.
+- **Scores simulés** : `Standardization_Score` et `Neighborhood_Impact` (scripts 05 à 07, notebook)
+  viennent de la première version du projet. Ils illustrent le pipeline et ne servent pas au rapport.
 
 ## Documentation
 

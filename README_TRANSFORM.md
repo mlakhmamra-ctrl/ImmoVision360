@@ -17,7 +17,7 @@ pour répondre aux hypothèses H1 et H2 de la Maire de Paris.
 
 | Colonne | Stratégie | Justification |
 |---------|-----------|---------------|
-| `review_scores_*` | Imputation par médiane | Ne pas fausser la distribution |
+| `review_scores_*` | Laissées vides | Une médiane inventerait une note aux 660 annonces sans avis |
 | `reviews_per_month` | Remplacement par 0 | Logement neuf = 0 avis |
 | `host_response_time` | Remplacement par "Inconnu" | Absence d'information explicite |
 | `host_response_rate` | Remplacement par "Inconnu" | Absence d'information explicite |
@@ -36,7 +36,7 @@ pour répondre aux hypothèses H1 et H2 de la Maire de Paris.
 | `-1` — Autre | Image ne montrant pas l'intérieur |
 
 **Méthode prévue** : analyse de chaque image `[ID].jpg` par Google Gemini Vision
-**État actuel** : scores simulés, repris de `elysee_tabular.csv`. Aucune conclusion possible.
+**État actuel** : scores simulés, repris de `elysee_tabular.csv`. Mesure réelle : scripts 08 et 09.
 
 ### Feature 2 — Neighborhood_Impact (Hypothèse H2)
 
@@ -47,7 +47,7 @@ pour répondre aux hypothèses H1 et H2 de la Maire de Paris.
 | `-1` — Neutre | Pas assez d'informations pour trancher |
 
 **Méthode prévue** : analyse des commentaires `[ID].txt` par Google Gemini NLP
-**État actuel** : scores simulés, repris de `elysee_tabular.csv`. Aucune conclusion possible.
+**État actuel** : scores simulés, repris de `elysee_tabular.csv`. Mesure réelle : scripts 08 et 09.
 
 ---
 

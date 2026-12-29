@@ -52,15 +52,8 @@ def nettoyer_prix(df):
 def nettoyer_nan(df):
     """Gestion des valeurs manquantes par stratégie métier."""
 
-    # Imputation par médiane (notes)
-    cols_mediane = [
-        "review_scores_rating",
-        "review_scores_communication",
-        "review_scores_checkin",
-    ]
-    for col in cols_mediane:
-        if col in df.columns:
-            df[col] = df[col].fillna(df[col].median())
+    # Les notes (review_scores_*) restent vides pour les annonces sans avis :
+    # la médiane leur inventerait une note.
 
     # Imputation logique : 0 si pas encore de commentaires
     if "reviews_per_month" in df.columns:
@@ -87,7 +80,7 @@ def ajouter_scores(df):
     Reprend les scores simulés du Data Warehouse (elysee_tabular.csv), afin que
     CSV, base, notebook et rapport donnent les mêmes chiffres. Une annonce absente
     de ce fichier reçoit un tirage aléatoire à graine fixe (reproductible).
-    En production : appels à un modèle de vision et de texte.
+    Les scores mesurés sur les vraies données sont produits par 08 et 09.
     """
     scores = pd.read_csv(CSV_SCORES).set_index("id")
     rng = random.Random(GRAINE)
