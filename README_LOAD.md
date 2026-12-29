@@ -40,7 +40,7 @@ Le paramètre `if_exists='replace'` garantit que :
 
 ---
 
-## Schéma de la table
+## Schéma de la table (colonnes principales)
 
 | Colonne | Type SQL | Description |
 |---------|----------|-------------|
@@ -55,8 +55,8 @@ Le paramètre `if_exists='replace'` garantit que :
 | `host_response_rate` | TEXT | Taux de réponse |
 | `host_is_superhost` | TEXT | Statut superhost |
 | `review_scores_rating` | FLOAT | Note globale |
-| `Standardization_Score` | INTEGER | Score IA image (1/0/-1) |
-| `Neighborhood_Impact` | INTEGER | Score IA texte (1/0/-1) |
+| `Standardization_Score` | BIGINT | Score image simulé (1/0/-1) |
+| `Neighborhood_Impact` | BIGINT | Score texte simulé (1/0/-1) |
 
 ---
 

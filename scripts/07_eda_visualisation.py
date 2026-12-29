@@ -3,7 +3,6 @@
 import os
 import pandas as pd
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import seaborn as sns
 import warnings
 warnings.filterwarnings("ignore")
@@ -15,6 +14,15 @@ warnings.filterwarnings("ignore")
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 CSV_SILVER  = os.path.join(BASE_DIR, "..", "data", "processed", "transformed_elysee.csv")
 OUTPUT_DIR  = os.path.join(BASE_DIR, "..", "data", "processed", "visualisations")
+
+# Codage des scores (identique à 05_transform.py)
+LIBELLES_STD    = {1: "Appartement industrialisé", 0: "Appartement personnel", -1: "Autre"}
+LIBELLES_IMPACT = {1: "Hôtélisé", 0: "Voisinage naturel", -1: "Neutre"}
+COULEURS = {
+    "Appartement industrialisé": "#F44336", "Hôtélisé": "#F44336",
+    "Appartement personnel": "#4CAF50", "Voisinage naturel": "#4CAF50",
+    "Autre": "#FF9800", "Neutre": "#FF9800",
+}
 
 # Style global
 sns.set_theme(style="whitegrid", palette="muted")
@@ -32,6 +40,8 @@ def charger_donnees():
     print(f"\nChargement : {CSV_SILVER}")
 
     df = pd.read_csv(CSV_SILVER, low_memory=False)
+    df["Standardisation"] = df["Standardization_Score"].map(LIBELLES_STD)
+    df["Impact_Social"]   = df["Neighborhood_Impact"].map(LIBELLES_IMPACT)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     print(f"Lignes chargées     : {len(df)}")
@@ -81,29 +91,23 @@ def hypothese_standardisation(df):
     print("  ÉTAPE 2 — H1 : Standardisation Visuelle")
     print("=" * 60)
 
-    counts = df["Standardization_Score"].value_counts()
+    counts = df["Standardisation"].value_counts()
     total  = len(df)
     print("\nDistribution Standardization_Score :")
     for cat, n in counts.items():
         print(f"  {cat:<30} : {n} ({n/total*100:.1f}%)")
 
-    industrialises = counts.get("Appartement industrialisé", 0)
-    pct = round(industrialises / total * 100, 1)
-    print(f"\n🔍 Conclusion H1 : {pct}% des logements sont industrialisés.")
-    if pct > 40:
-        print("   ⚠️  ALERTE : Plus de 40% des biens sont standardisés — preuve d'industrialisation.")
-    else:
-        print("   ✅  Moins de 40% des biens sont standardisés.")
+    print("\n⚠️  Scores SIMULÉS : ces proportions ne permettent aucune conclusion sur H1.")
 
     # Graphique 2 — Camembert Standardisation
     fig, ax = plt.subplots()
-    colors = ["#F44336", "#4CAF50", "#FF9800"]
+    colors = [COULEURS[c] for c in counts.index]
     counts.plot(
         kind="pie", ax=ax, autopct="%1.1f%%",
         colors=colors, startangle=90,
         wedgeprops={"edgecolor": "white", "linewidth": 2}
     )
-    ax.set_title("H1 — Standardisation Visuelle des Logements\n(Élysée, Paris)", fontweight="bold")
+    ax.set_title("H1 — Standardisation Visuelle des Logements\n(Élysée, Paris — scores simulés)", fontweight="bold")
     ax.set_ylabel("")
     plt.tight_layout()
     path = os.path.join(OUTPUT_DIR, "02_standardisation.png")
@@ -120,25 +124,19 @@ def hypothese_deshumanisation(df):
     print("  ÉTAPE 3 — H2 : Déshumanisation du Lien Social")
     print("=" * 60)
 
-    counts = df["Neighborhood_Impact"].value_counts()
+    counts = df["Impact_Social"].value_counts()
     total  = len(df)
     print("\nDistribution Neighborhood_Impact :")
     for cat, n in counts.items():
         print(f"  {cat:<25} : {n} ({n/total*100:.1f}%)")
 
-    hotelises = counts.get("Hôtélisé", 0)
-    pct = round(hotelises / total * 100, 1)
-    print(f"\n🔍 Conclusion H2 : {pct}% des logements ont un accueil hôtélisé (impersonnel).")
-    if pct > 30:
-        print("   ⚠️  ALERTE : Le lien social se brise — accueil impersonnel dominant.")
-    else:
-        print("   ✅  Le lien social reste présent dans la majorité des logements.")
+    print("\n⚠️  Scores SIMULÉS : ces proportions ne permettent aucune conclusion sur H2.")
 
     # Graphique 3 — Barres Neighborhood Impact
     fig, ax = plt.subplots()
-    colors = ["#F44336", "#4CAF50", "#FF9800"]
+    colors = [COULEURS[c] for c in counts.index]
     bars = ax.bar(counts.index, counts.values, color=colors, edgecolor="white", linewidth=1.5)
-    ax.set_title("H2 — Impact Social des Logements Airbnb\n(Élysée, Paris)", fontweight="bold")
+    ax.set_title("H2 — Impact Social des Logements Airbnb\n(Élysée, Paris — scores simulés)", fontweight="bold")
     ax.set_xlabel("Type d'accueil")
     ax.set_ylabel("Nombre d'annonces")
     for bar, val in zip(bars, counts.values):
@@ -153,12 +151,12 @@ def hypothese_deshumanisation(df):
     # Graphique 4 — Croisement Standardisation x Impact Social
     fig, ax = plt.subplots(figsize=(11, 6))
     crosstab = pd.crosstab(
-        df["Standardization_Score"],
-        df["Neighborhood_Impact"],
+        df["Standardisation"],
+        df["Impact_Social"],
         normalize="index"
     ) * 100
     crosstab.plot(kind="bar", ax=ax, colormap="Set2", edgecolor="white")
-    ax.set_title("Croisement : Standardisation vs Impact Social\n(% par catégorie)", fontweight="bold")
+    ax.set_title("Croisement : Standardisation vs Impact Social\n(% par catégorie — scores simulés)", fontweight="bold")
     ax.set_xlabel("Score de Standardisation")
     ax.set_ylabel("% de logements")
     ax.tick_params(axis="x", rotation=30)
@@ -194,7 +192,7 @@ def hypothese_machine_cash(df):
 
     if pct_controle > 30:
         print(f"\n⚠️  ALERTE : Les {top5_pct} plus gros hôtes contrôlent {pct_controle}% du marché !")
-        print("   Preuve d'une gestion industrielle concentrée.")
+        print("   Indice d'une offre concentrée entre peu d'hôtes.")
     else:
         print(f"\n✅  La concentration reste modérée ({pct_controle}%).")
 
@@ -266,17 +264,13 @@ def carte_localisation(df):
     fig, ax = plt.subplots(figsize=(10, 8))
 
     # Couleur selon Standardization_Score
-    color_map = {
-        "Appartement industrialisé": "#F44336",
-        "Appartement personnel":      "#4CAF50",
-        "Autre":                      "#FF9800"
-    }
-    for cat, color in color_map.items():
-        subset = df[df["Standardization_Score"] == cat]
+    for cat in LIBELLES_STD.values():
+        color = COULEURS[cat]
+        subset = df[df["Standardisation"] == cat]
         ax.scatter(subset["longitude"], subset["latitude"],
                    c=color, label=cat, alpha=0.5, s=15)
 
-    ax.set_title("Carte des Logements Airbnb — Élysée\n(Rouge = Industrialisé / Vert = Personnel)",
+    ax.set_title("Carte des Logements Airbnb — Élysée\n(Rouge = Industrialisé / Vert = Personnel — scores simulés)",
                  fontweight="bold")
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
@@ -298,8 +292,8 @@ def rapport_final(df):
     print("=" * 60)
 
     total = len(df)
-    std   = df["Standardization_Score"].value_counts(normalize=True) * 100
-    imp   = df["Neighborhood_Impact"].value_counts(normalize=True) * 100
+    std   = df["Standardisation"].value_counts(normalize=True) * 100
+    imp   = df["Impact_Social"].value_counts(normalize=True) * 100
 
     host_counts  = df.groupby("host_id")["id"].count()
     top5_pct     = max(1, int(len(host_counts) * 0.05))
@@ -309,11 +303,11 @@ def rapport_final(df):
     print(f"""
   📊 Données analysées    : {total} logements (Quartier Élysée)
 
-  H1 — STANDARDISATION VISUELLE :
+  H1 — STANDARDISATION VISUELLE (scores simulés, non concluant) :
      Appartements industrialisés : {std.get('Appartement industrialisé', 0):.1f}%
      Appartements personnels     : {std.get('Appartement personnel', 0):.1f}%
 
-  H2 — DÉSHUMANISATION :
+  H2 — DÉSHUMANISATION (scores simulés, non concluant) :
      Accueil hôtélisé            : {imp.get('Hôtélisé', 0):.1f}%
      Voisinage naturel           : {imp.get('Voisinage naturel', 0):.1f}%
      Neutre                      : {imp.get('Neutre', 0):.1f}%

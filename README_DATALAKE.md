@@ -11,7 +11,7 @@ sans transformation, pour garantir la reproductibilité et la traçabilité.
 ```
 data/raw/
 ├── tabular/
-│   ├── listings.csv     # Annonces Airbnb (81 853 lignes, 70 colonnes)
+│   ├── listings.csv     # Annonces Airbnb (81 853 lignes, 79 colonnes)
 │   └── reviews.csv      # Commentaires voyageurs
 ├── images/              # Photos des appartements [ID].jpg (320x320 px)
 └── texts/               # Commentaires agrégés par annonce [ID].txt
@@ -42,6 +42,20 @@ le traitement sélectif en Phase 2.
 ### Idempotence
 Les scripts d'ingestion vérifient si le fichier existe déjà avant de le télécharger.
 Relancer un script ne crée pas de doublons.
+
+---
+
+## Complétude
+
+| Élément | Présents | Attendus | Taux |
+|---------|----------|----------|------|
+| Images | 2 497 | 2 625 annonces | 95,1 % |
+| Textes | 309 | 1 965 annonces ayant des avis | 15,7 % |
+
+`reviews.csv` a été ouvert puis enregistré avec Excel, qui coupe à 1 048 576 lignes et modifie
+les guillemets. Le script 02 répare les guillemets, mais les lignes coupées sont perdues.
+Pour les récupérer : télécharger `reviews.csv.gz` (relevé de septembre 2025) sur Inside Airbnb,
+le décompresser **sans l'ouvrir dans Excel**, puis lancer `02_ingestion_textes.py --overwrite`.
 
 ---
 

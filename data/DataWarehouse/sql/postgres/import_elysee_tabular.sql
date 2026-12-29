@@ -1,8 +1,8 @@
 -- Import : données tabulaires Élysée + scores (mock) → PostgreSQL
--- \copy lit un fichier local ; le chemin ../../data/... part du répertoire courant.
--- Lancer psql depuis ce dossier (sql/postgres), par ex. :
---   cd sql/postgres
---   psql -U postgres -d immovision -f import_elysee_tabular.sql
+-- \copy lit un fichier local ; le chemin ../../postgres/... part du répertoire courant.
+-- Lancer psql depuis ce dossier (data/DataWarehouse/sql/postgres), par ex. :
+--   cd data/DataWarehouse/sql/postgres
+--   psql -U postgres -d immovision_db -f import_elysee_tabular.sql
 
 \set ON_ERROR_STOP on
 

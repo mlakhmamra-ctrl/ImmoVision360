@@ -12,10 +12,11 @@ from io import BytesIO
 # 1. CONFIGURATION
 # ══════════════════════════════════════════════════════════════
 
-# Chemins relatifs depuis IMMOVISION360_DATALAKE/
-CSV_PATH   = "data/raw/tabular/listings.csv"
-OUTPUT_DIR = "data/raw/images/"
-LOG_FILE   = "data/raw/ingestion_images.log"
+# Chemins calculés depuis la racine du projet (indépendants du dossier courant)
+BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+CSV_PATH   = os.path.join(BASE_DIR, "data", "raw", "tabular", "listings.csv")
+OUTPUT_DIR = os.path.join(BASE_DIR, "data", "raw", "images")
+LOG_FILE   = os.path.join(BASE_DIR, "data", "raw", "ingestion_images.log")
 
 # Quartier cible
 QUARTIER_CIBLE = "Élysée"
@@ -113,7 +114,7 @@ def telecharger_et_sauvegarder(image_id, url, output_dir):
     dest_path = os.path.join(output_dir, f"{image_id}.jpg")
 
     try:
-        response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT, stream=True)
+        response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
 
         if response.status_code == 404:
             log.warning(f"  Lien mort (404) pour l'ID {image_id}")
@@ -123,7 +124,7 @@ def telecharger_et_sauvegarder(image_id, url, output_dir):
 
         # Ouvrir l'image et convertir en RGB
         img = Image.open(BytesIO(response.content))
-        if img.mode in ("RGBA", "P", "LA"):
+        if img.mode != "RGB":
             img = img.convert("RGB")
 
         # Redimensionner à 320x320
@@ -220,7 +221,7 @@ def main():
         for oid in ids_orphelins[:5]:
             log.info(f"     -> {oid}")
 
-    log.info(f"\n  Log sauvegardé dans : {LOG_FILE}")
+    log.info(f"\n  Log sauvegardé dans : {os.path.relpath(LOG_FILE, BASE_DIR)}")
     log.info("=" * 60)
     log.info("  Script terminé. Prochaine étape : 02_ingestion_textes.py")
     log.info("=" * 60)

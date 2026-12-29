@@ -7,7 +7,7 @@ Mission   : Nettoyer le fichier filtré et l'enrichir avec des scores IA.
             - Feature 2 : Neighborhood_Impact   (1, 0 ou -1)
             Produit : data/processed/transformed_elysee.csv
 Phase     : 2 — ETL (Transform)
-Note      : Valeurs simulées par génération aléatoire (1, 0, -1)
+Note      : Scores simulés (1, 0, -1), sans analyse réelle des images/textes,
             conformément aux consignes du professeur.
 =============================================================================
 """
@@ -17,17 +17,16 @@ import random
 import logging
 import argparse
 import pandas as pd
-from dotenv import load_dotenv
 
 # ---------------------------------------------------------------------------
 # 0. CONFIGURATION
 # ---------------------------------------------------------------------------
 
-load_dotenv()
-
 BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
 CSV_INPUT  = os.path.join(BASE_DIR, "..", "data", "processed", "filtered_elysee.csv")
 CSV_OUTPUT = os.path.join(BASE_DIR, "..", "data", "processed", "transformed_elysee.csv")
+CSV_SCORES = os.path.join(BASE_DIR, "..", "data", "DataWarehouse", "postgres", "elysee_tabular.csv")
+GRAINE     = 42
 
 # ---------------------------------------------------------------------------
 # 1. LOGGING
@@ -67,39 +66,36 @@ def nettoyer_nan(df):
     if "reviews_per_month" in df.columns:
         df["reviews_per_month"] = df["reviews_per_month"].fillna(0)
 
-    # Imputation logique : "N/A" pour les colonnes textuelles
-    for col in ["host_response_time", "host_response_rate"]:
+    # "Inconnu" et non "N/A" : pandas relit "N/A" comme une valeur manquante
+    for col in ["host_response_time", "host_response_rate", "host_is_superhost"]:
         if col in df.columns:
-            df[col] = df[col].fillna("N/A")
+            df[col] = df[col].fillna("Inconnu")
 
     log.info("Valeurs manquantes traitées.")
     return df
 
 
 # ---------------------------------------------------------------------------
-# 3. FONCTIONS IA (valeurs aléatoires 1, 0, -1)
+# 3. SCORES IA SIMULÉS
 # ---------------------------------------------------------------------------
+# Codage unique dans tout le projet :
+#   Standardization_Score :  1 = industrialisé | 0 = personnel         | -1 = autre
+#   Neighborhood_Impact   :  1 = hôtélisé      | 0 = voisinage naturel | -1 = neutre
 
-def analyser_image(listing_id):
+def ajouter_scores(df):
     """
-    Simulation du score de standardisation visuelle.
-     1  = Appartement personnel (authentique)
-     0  = Neutre / Autre
-    -1  = Appartement industrialisé (standardisé)
-    En production : appel réel à Google Gemini Vision.
+    Reprend les scores simulés du Data Warehouse (elysee_tabular.csv), afin que
+    CSV, base, notebook et rapport donnent les mêmes chiffres. Une annonce absente
+    de ce fichier reçoit un tirage aléatoire à graine fixe (reproductible).
+    En production : appels à un modèle de vision et de texte.
     """
-    return random.choice([1, 0, -1])
-
-
-def analyser_texte(listing_id):
-    """
-    Simulation du score d'impact social.
-     1  = Voisinage naturel (accueil humain)
-     0  = Neutre
-    -1  = Hôtélisé (accueil impersonnel)
-    En production : appel réel à Google Gemini NLP.
-    """
-    return random.choice([1, 0, -1])
+    scores = pd.read_csv(CSV_SCORES).set_index("id")
+    rng = random.Random(GRAINE)
+    for cible, source in [("Standardization_Score", "standardization_score"),
+                          ("Neighborhood_Impact", "neighborhood_impact_score")]:
+        connus = scores[source].to_dict()
+        df[cible] = [connus[i] if i in connus else rng.choice([1, 0, -1]) for i in df["id"]]
+    return df
 
 
 # ---------------------------------------------------------------------------
@@ -128,16 +124,7 @@ def transformer(overwrite=False):
     # -- Enrichissement IA
     log.info("--- Enrichissement IA en cours (simulation 1/0/-1) ---")
 
-    standardization_scores = []
-    neighborhood_impacts   = []
-
-    for _, row in df.iterrows():
-        listing_id = str(int(row["id"]))
-        standardization_scores.append(analyser_image(listing_id))
-        neighborhood_impacts.append(analyser_texte(listing_id))
-
-    df["Standardization_Score"] = standardization_scores
-    df["Neighborhood_Impact"]   = neighborhood_impacts
+    df = ajouter_scores(df)
 
     # -- Sauvegarde
     df.to_csv(CSV_OUTPUT, index=False, encoding="utf-8-sig")
@@ -161,4 +148,3 @@ if __name__ == "__main__":
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     transformer(overwrite=args.overwrite)
- 

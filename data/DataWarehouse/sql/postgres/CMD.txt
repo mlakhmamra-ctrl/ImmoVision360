@@ -1,2 +1,2 @@
-cd sql/postgres
-psql -U postgres -d immovision -f import_elysee_tabular.sql
+cd data/DataWarehouse/sql/postgres
+psql -U postgres -d immovision_db -f import_elysee_tabular.sql

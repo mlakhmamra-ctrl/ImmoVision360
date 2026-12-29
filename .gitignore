@@ -1,4 +1,14 @@
+# Données brutes volumineuses
 data/raw/images/
 data/raw/tabular/
 data/raw/texts/
+
+# Secrets
 .env
+
+# Python / Jupyter
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/

@@ -1,0 +1,11 @@
+pandas>=2.0
+requests
+Pillow
+python-dotenv
+sqlalchemy>=2.0
+psycopg2-binary
+matplotlib
+seaborn
+reportlab
+notebook
+pytest

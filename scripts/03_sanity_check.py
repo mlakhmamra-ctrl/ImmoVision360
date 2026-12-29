@@ -8,10 +8,11 @@ import pandas as pd
 # 1. CONFIGURATION
 # ══════════════════════════════════════════════════════════════
 
-CSV_LISTINGS = "data/raw/tabular/listings.csv"
-IMAGES_DIR   = "data/raw/images/"
-TEXTS_DIR    = "data/raw/texts/"
-LOG_FILE     = "data/raw/sanity_check.log"
+BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+CSV_LISTINGS = os.path.join(BASE_DIR, "data", "raw", "tabular", "listings.csv")
+IMAGES_DIR   = os.path.join(BASE_DIR, "data", "raw", "images")
+TEXTS_DIR    = os.path.join(BASE_DIR, "data", "raw", "texts")
+LOG_FILE     = os.path.join(BASE_DIR, "data", "raw", "sanity_check.log")
 
 QUARTIER_CIBLE = "Élysée"
 
@@ -35,11 +36,11 @@ log = logging.getLogger(__name__)
 # ══════════════════════════════════════════════════════════════
 
 def charger_ids_elysee(csv_listings, quartier):
-    """Retourne la liste des IDs attendus pour le quartier cible."""
+    """Retourne les IDs du quartier, et ceux qui ont au moins un avis."""
     log.info(f"Lecture de listings.csv...")
 
     try:
-        df = pd.read_csv(csv_listings, on_bad_lines='skip', engine='python')
+        df = pd.read_csv(csv_listings, low_memory=False)
     except FileNotFoundError:
         log.error(f"Fichier introuvable : {csv_listings}")
         raise
@@ -57,7 +58,9 @@ def charger_ids_elysee(csv_listings, quartier):
     df_filtre = df[df[col_quartier].str.contains(quartier, case=False, na=False)]
     ids = df_filtre["id"].astype(str).str.strip().tolist()
     log.info(f"  IDs attendus pour '{quartier}' : {len(ids)}")
-    return ids
+    ids_avec_avis = df_filtre.loc[df_filtre["number_of_reviews"] > 0, "id"].astype(str).tolist()
+    log.info(f"  dont annonces avec au moins un avis : {len(ids_avec_avis)}")
+    return ids, ids_avec_avis
 
 
 def compter_fichiers(dossier, extension):
@@ -92,7 +95,7 @@ def main():
     log.info("=" * 60)
 
     # ── 1. Comptage théorique ──────────────────────────────────
-    ids_attendus = charger_ids_elysee(CSV_LISTINGS, QUARTIER_CIBLE)
+    ids_attendus, ids_avec_avis = charger_ids_elysee(CSV_LISTINGS, QUARTIER_CIBLE)
     total_attendu = len(ids_attendus)
 
     # ── 2. Comptage physique des images ───────────────────────
@@ -109,9 +112,11 @@ def main():
 
     # ── 5. Jointure physique — textes ─────────────────────────
     log.info("Vérification des textes...")
-    orphelins_textes = verifier_jointure(ids_attendus, TEXTS_DIR, ".txt")
-    nb_textes_ok = total_attendu - len(orphelins_textes)
-    taux_textes = round(nb_textes_ok / total_attendu * 100, 1) if total_attendu > 0 else 0
+    # Une annonce sans avis ne peut pas avoir de fichier texte : on ne l'attend pas.
+    total_textes = len(ids_avec_avis)
+    orphelins_textes = verifier_jointure(ids_avec_avis, TEXTS_DIR, ".txt")
+    nb_textes_ok = total_textes - len(orphelins_textes)
+    taux_textes = round(nb_textes_ok / total_textes * 100, 1) if total_textes > 0 else 0
 
     # ══════════════════════════════════════════════════════════
     # 5. RAPPORT FINAL
@@ -136,7 +141,7 @@ def main():
             log.info(f"     -> {oid}")
 
     log.info(f"\n  📄 AUDIT TEXTES")
-    log.info(f"  Textes trouvés pour les IDs    : {nb_textes_ok} / {total_attendu}")
+    log.info(f"  Textes trouvés pour les IDs    : {nb_textes_ok} / {total_textes}")
     log.info(f"  Textes manquants (orphelins)   : {len(orphelins_textes)}")
     log.info(f"  Taux de complétion textes      : {taux_textes} %")
 
@@ -145,7 +150,7 @@ def main():
         for oid in orphelins_textes[:5]:
             log.info(f"     -> {oid}")
 
-    log.info(f"\n  💾 Log sauvegardé dans : {LOG_FILE}")
+    log.info(f"\n  💾 Log sauvegardé dans : {os.path.relpath(LOG_FILE, BASE_DIR)}")
     log.info("=" * 60)
 
     # Verdict final
@@ -153,7 +158,7 @@ def main():
         log.info("  ✅ Data Lake validé ! Prochaine étape : Phase 2 ETL")
     else:
         log.info("  ⚠️  Taux de complétion insuffisant.")
-        log.info("  Relance les scripts 01 et 02 pour compléter le Lake.")
+        log.info("  Relance 01 et 02 ; si les textes manquent, retélécharge reviews.csv (voir README_DATALAKE.md).")
     log.info("=" * 60)
 
 

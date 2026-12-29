@@ -1,7 +1,7 @@
 # README — Extract (Script 04)
 
 ## Objectif
-Réduire les 70 colonnes du CSV brut aux seules colonnes utiles
+Réduire les 79 colonnes du CSV brut aux seules colonnes utiles
 pour tester les 3 hypothèses de la Maire de Paris.
 
 ---
@@ -13,10 +13,10 @@ pour tester les 3 hypothèses de la Maire de Paris.
 | `id` | Toutes | Clé de jointure avec images et textes |
 | `host_id` | H3 | Identifier les multi-propriétaires |
 | `calculated_host_listings_count` | H3 | Détecter la gestion industrielle |
-| `price` | H3 | Analyser la hausse des prix |
+| `price` | H3 | Prévue pour les prix, mais vide dans le fichier source |
 | `availability_365` | H3 | Disponibilité = usage locatif intensif |
 | `property_type` | H3 | Type de bien (appartement, loft...) |
-| `room_type` | H3 | Logement entier = usage hôtelier |
+| `room_type` | H3 | Logement entier = location sans hôte présent |
 | `host_response_time` | H2 | Agence = réponse ultra-rapide |
 | `host_response_rate` | H2 | Taux de réponse professionnel |
 | `host_is_superhost` | H2 | Indicateur de professionnalisation |
@@ -38,12 +38,12 @@ Les colonnes supprimées sont principalement :
 - Métadonnées techniques (scrape_id, last_scraped, source)
 - Informations redondantes (host_url, host_thumbnail_url)
 - Règles de séjour non pertinentes (minimum_nights_avg_ntm...)
-- Colonnes vides dans ce fichier (price, bathrooms...)
+- Équipements et caractéristiques du logement (amenities, bedrooms...)
 
 ---
 
 ## Résultat
 
-- **Input** : listings.csv — 81 853 lignes × 70 colonnes
+- **Input** : listings.csv — 81 853 lignes × 79 colonnes
 - **Output** : filtered_elysee.csv — 2 625 lignes × 20 colonnes
 - **Réduction** : 96.8% des annonces filtrées (hors Élysée)

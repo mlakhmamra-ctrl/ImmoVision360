@@ -11,7 +11,7 @@ pour répondre aux hypothèses H1 et H2 de la Maire de Paris.
 ### Prix (price)
 - **Problème** : Colonne vide dans le fichier visualisation d'Inside Airbnb
 - **Décision** : Nettoyage ignoré — colonne non disponible dans cette version du CSV
-- **Solution future** : Utiliser le fichier détaillé `listings.csv.gz`
+- **Solution future** : Utiliser un relevé Inside Airbnb où les prix sont renseignés
 
 ### Valeurs manquantes (NaN)
 
@@ -19,8 +19,9 @@ pour répondre aux hypothèses H1 et H2 de la Maire de Paris.
 |---------|-----------|---------------|
 | `review_scores_*` | Imputation par médiane | Ne pas fausser la distribution |
 | `reviews_per_month` | Remplacement par 0 | Logement neuf = 0 avis |
-| `host_response_time` | Remplacement par "N/A" | Absence d'information explicite |
-| `host_response_rate` | Remplacement par "N/A" | Absence d'information explicite |
+| `host_response_time` | Remplacement par "Inconnu" | Absence d'information explicite |
+| `host_response_rate` | Remplacement par "Inconnu" | Absence d'information explicite |
+| `host_is_superhost` | Remplacement par "Inconnu" | Absence d'information explicite |
 
 ---
 
@@ -30,23 +31,23 @@ pour répondre aux hypothèses H1 et H2 de la Maire de Paris.
 
 | Valeur | Signification |
 |--------|---------------|
-| `Appartement industrialisé` | Déco minimaliste, style catalogue, murs blancs |
-| `Appartement personnel` | Objets de vie, décoration hétéroclite, chaleureux |
-| `Autre` | Image ne montrant pas l'intérieur |
+| `1` — Industrialisé | Déco minimaliste, style catalogue, murs blancs |
+| `0` — Personnel | Objets de vie, décoration hétéroclite, chaleureux |
+| `-1` — Autre | Image ne montrant pas l'intérieur |
 
-**Méthode** : Analyse de chaque image `[ID].jpg` par Google Gemini Vision
-**Note** : Simulé par valeurs aléatoires (quota API dépassé en version gratuite)
+**Méthode prévue** : analyse de chaque image `[ID].jpg` par Google Gemini Vision
+**État actuel** : scores simulés, repris de `elysee_tabular.csv`. Aucune conclusion possible.
 
 ### Feature 2 — Neighborhood_Impact (Hypothèse H2)
 
 | Valeur | Signification |
 |--------|---------------|
-| `Hôtélisé` | Boîte à clés, check-in impersonnel, peu de contact |
-| `Voisinage naturel` | Rencontre hôte, conseils locaux, accueil chaleureux |
-| `Neutre` | Pas assez d'informations pour trancher |
+| `1` — Hôtélisé | Boîte à clés, check-in impersonnel, peu de contact |
+| `0` — Voisinage naturel | Rencontre hôte, conseils locaux, accueil chaleureux |
+| `-1` — Neutre | Pas assez d'informations pour trancher |
 
-**Méthode** : Analyse des commentaires `[ID].txt` par Google Gemini NLP
-**Note** : Simulé par valeurs aléatoires (quota API dépassé en version gratuite)
+**Méthode prévue** : analyse des commentaires `[ID].txt` par Google Gemini NLP
+**État actuel** : scores simulés, repris de `elysee_tabular.csv`. Aucune conclusion possible.
 
 ---
 
